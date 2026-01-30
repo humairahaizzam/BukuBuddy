@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manual Penggunaan Perpustakaan</title>
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --brand:#4B2E39;
+      --text:#4B2E39;
+      --bg:#F4EFEA;
+      --card: #9CAF88;
+      --muted:#666;
+      --shadow:0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Poppins',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      scroll-behavior:smooth;
+    }
+
+    header{
+      background:#F4EFEA;
+      padding:2rem 1rem;
+      text-align:center;
+      box-shadow:0 2px 4px rgba(0,0,0,0.1);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    header h1{
+      margin:0 0 0.75rem;
+      font-size:2rem;
+      font-weight:600;
+    }
+
+    .search-bar{
+      display:flex;
+      justify-content:center;
+      gap:0.75rem;
+      flex-wrap:wrap;
+      align-items:center;
+      max-width:900px;
+      margin:0 auto;
+    }
+    .search-bar input{
+      padding:0.75rem 1rem;
+      width:min(520px,90vw);
+      border:1px solid #ddd;
+      border-radius:8px;
+      font:inherit;
+      outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    .search-bar input:focus{
+      border-color:var(--brand);
+      box-shadow:0 0 0 3px rgba(245,124,0,.15);
+    }
+
+    /* Grid overview */
+    .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* always 3 columns */
+    grid-auto-rows: auto;
+    gap: 1.5rem;
+    padding: 2rem;
+    max-width: 1000px;
+    margin: auto;
+  }
+
+  .card {
+  position: relative;
+  background-color:#9CAF88;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden; /* ensures pseudo-element stays inside */
+}
+/* Line effect using ::before */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+  pointer-events: none; /* don’t block clicks */
+}
+
+.card:hover::before {
+  border-color: #4B2E39; /* deep plum line effect */
+  transform: scale(1.05); /* subtle zoom of border */
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 12px rgba(245,124,0,0.3);
+}
+
+    /* Search states */
+    .highlight{
+      transform:scale(1.03);
+      box-shadow:0 0 0 3px rgba(245,124,0,.18);
+      border-color:var(--brand);
+    }
+    .hidden{display:none !important}
+
+    /* No results */
+    .no-results{
+      display:none;
+      text-align:center;
+      color:var(--muted);
+      padding:0 1rem 2rem;
+      font-size:.95rem;
+    }
+
+    /* Manual sections */
+    .manual-section{
+      display:none;
+      max-width:900px;
+      margin:2rem auto;
+      background:var(--card);
+      padding:2rem 1.5rem;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      opacity:0;
+      transition:opacity .45s ease;
+    }
+    .manual-section.active{
+      display:block;
+      opacity:1;
+    }
+    .manual-section h2{
+      margin:0 0 .75rem;
+      color:var(--brand);
+      font-weight:600;
+      font-size:1.4rem;
+    }
+    .manual-section p{
+      margin:.25rem 0 1rem;
+      color:#444;
+      line-height:1.65;
+    }
+
+    .back-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      margin-bottom:1rem;
+      padding:.55rem .9rem;
+      background:var(--brand);
+      color: #9CAF88 ;
+      border-radius:8px;
+      text-decoration:none;
+      font-weight:500;
+      cursor:pointer;
+      transition:filter .2s ease, transform .2s ease;
+    }
+    .back-btn:hover{filter:brightness(1.05)}
+    .back-btn:active{transform:scale(.98)}
+
+    /* Simple content structure inside manuals */
+    .steps{
+      display:grid;
+      gap:.75rem;
+    }
+    .step{
+      padding:1rem;
+      border:1px solid #4B2E39 ;
+      border-radius:10px;
+      background:#F4EFEA;
+    }
+    .step strong{color:#4B2E39 }
+
+    /* Responsive tweaks */
+    @media (max-width:560px){
+      header h1{font-size:1.6rem}
+      .card{min-height:140px}
+    }
+  </style>
+</head>
+<body>
+  <header id="mainHeader">
+    <h1>Manual Penggunaan</h1>
+    <div class="search-bar" id="searchBar">
+      <input id="searchInput" type="text" placeholder="Tanya soalan atau cari kata kunci" />
+    </div>
+  </header>  
+
+  <!-- Overview Grid -->
+  <p id="noResults" class="no-results">Tiada hasil ditemui. Cuba kata kunci lain seperti “Buku”, “Pinjaman”, atau “Laporan”.</p>
+  <section class="grid" id="cardGrid" aria-label="Kategori manual">
+    <article class="card" tabindex="0" onclick="showManual('staff')" onkeydown="cardKey(event,'staff')">
+      <h2>Staff</h2>
+      <p>Pengurusan staff: </p>
+      <p>Pendaftaran, peranan dan hak akses staff</p>
+    </article>
+    <article class="card" tabindex="0" onclick="showManual('pelajar')" onkeydown="cardKey(event,'pelajar')">
+      <h2>Pelajar</h2>
+      <p>Pengurusan pelajar:</p>
+      <p>Pendaftaran maklumat pelajar yang meminjam buku</p>
+    </article>
+    <article class="card" tabindex="0" onclick="showManual('buku')" onkeydown="cardKey(event,'buku')">
+      <h2>Buku</h2>
+      <p>Pengurusan koleksi buku:</p>
+      <p>Penambahan maklumat berkaitan koleksi-koleksi buku</p>
+    </article>
+    <article class="card" tabindex="0" onclick="showManual('pinjaman')" onkeydown="cardKey(event,'pinjaman')">
+      <h2>Pinjaman</h2>
+      <p>Aliran pinjaman buku:</p>
+      <p>Pendaftaran maklumat berkaitan pelajar yang ingin melakukan pinjaman buku</p>
+    </article>
+    <article class="card" tabindex="0" onclick="showManual('denda')" onkeydown="cardKey(event,'denda')">
+      <h2>Denda</h2>
+      <p>Paparan Denda: </p>
+      <p>Jumlah denda yang perlu dibayar oleh pelajar yang lambat memulangkan buku pinjaman</p>
+    </article>
+    <article class="card" tabindex="0" onclick="showManual('laporan')" onkeydown="cardKey(event,'laporan')">
+      <h2>Laporan</h2>
+      <p>Mengeksport laporan: </p>
+      <p>Pemilihan data yang ingin dieksport ebagai laporan</p>
+    </article>
+  </section>
+
+ <!-- Manual: Staff -->
+<section id="staff" class="manual-section" aria-labelledby="staff-title">
+  <a class="back-btn" onclick="goBack()">← Kembali ke Kategori</a>
+  <h2 id="staff-title">Manual Staff</h2>
+  <p>Bahagian ini menerangkan pengurusan staff berdasarkan peranan <strong>Admin</strong> dan <strong>Pustakawan</strong>.</p>
+
+  <!-- Admin Section -->
+  <h3>Admin</h3>
+  <p>Admin mempunyai akses penuh kepada operasi CRUD untuk semua maklumat kakitangan:</p>
+  <div class="steps">
+    <div class="step"><strong>C - Create:</strong> Tambah staff baharu dengan <code>staff_id</code>, <code>nama_pertama_staff</code>, <code>nama_akhir_staff</code>, <code>no. telefon</code>, <code>kata_laluan</code>, dan <code>status staff</code>.</div>
+    <div class="step"><strong>R - Read:</strong> Papar senarai staff lengkap dengan semua maklumat termasuk status.</div>
+    <div class="step"><strong>U - Update:</strong> Kemaskini maklumat staff sedia ada, termasuk peranan dan status.</div>
+    <div class="step"><strong>D - Delete:</strong> Padam rekod staff yang tidak lagi aktif.</div>
+    <div class="step"><strong>Approval:</strong> Admin boleh meluluskan staff sebagai <em>Admin</em> atau menetapkan peranan sebagai <em>Pustakawan</em> sahaja.</div>
+  </div>
+
+  <!-- Pustakawan Section -->
+  <h3>Pustakawan</h3>
+  <p>Pustakawan hanya mempunyai akses <strong>Read‑only</strong> kepada maklumat staff:</p>
+  <div class="steps">
+    <div class="step"><strong>Read:</strong> Boleh melihat semua maklumat staff (<code>staff_id</code>, <code>nama_pertama_staff</code>, <code>nama_akhir_staff</code>, <code>no. telefon</code>, <code>kata_laluan</code>).</div>
+    <div class="step"><strong>Nota:</strong> Pustakawan tidak dapat melihat <code>status staff</code> dan hanya dapat melihat peranan sama ada <em>Admin</em> atau <em>Pustakawan</em>.</div>
+  </div>
+</section>
+
+<!-- Manual: Pelajar -->
+<section id="pelajar" class="manual-section" aria-labelledby="pelajar-title">
+  <a class="back-btn" onclick="goBack()">← Kembali ke Kategori</a>
+  <h2 id="pelajar-title">Manual Pelajar (CRUD oleh Staff)</h2>
+  <p>Bahagian ini menerangkan bagaimana Staff boleh mengurus rekod pelajar menggunakan operasi CRUD berdasarkan atribut <code>pelajar_id</code>, <code>nama_pertama</code>, <code>nama_akhir</code>, <code>tahun</code>, dan <code>kelas</code>.</p>
+  
+  <div class="steps">
+    <div class="step">
+      <strong>C - Create (Daftar Pelajar):</strong> 
+      Staff boleh menambah rekod pelajar baharu dengan maklumat <code>pelajar_id</code>, <code>nama_pertama</code>, <code>nama_akhir</code>, <code>tahun</code>, dan <code>kelas</code>.
+    </div>
+    <div class="step">
+      <strong>R - Read (Paparan Data):</strong> 
+      Staff boleh melihat senarai penuh pelajar.
+    </div>
+    <div class="step">
+      <strong>U - Update (Kemaskini):</strong> 
+      Staff boleh mengubah maklumat pelajar sedia ada.
+    </div>
+    <div class="step">
+      <strong>D - Delete (Padam):</strong> 
+      Staff boleh memadam rekod pelajar yang tidak lagi aktif atau telah tamat pengajian.
+    </div>
+  </div>
+</section>
+
+  <!-- Manual: Buku -->
+<section id="buku" class="manual-section" aria-labelledby="buku-title">
+  <a class="back-btn" onclick="goBack()">← Kembali ke Kategori</a>
+  <h2 id="buku-title">Manual Buku (CRUD oleh Staff)</h2>
+  <p>Bahagian ini menerangkan bagaimana Staff boleh mengurus rekod buku menggunakan operasi CRUD berdasarkan atribut <code>buku_id</code>, <code>tajuk</code>, <code>pengarang</code>, <code>isbn</code>, <code>kategori</code>, dan <code>status_buku</code>.</p>
+  
+  <div class="steps">
+    <div class="step">
+      <strong>C - Create (Tambah Buku):</strong> 
+      Staff boleh menambah rekod buku baharu dengan <code>buku_id</code>, <code>tajuk</code>, <code>pengarang</code>, <code>isbn</code>, <code>kategori</code>, dan menetapkan <code>status_buku</code> (contoh: tersedia, dipinjam, rosak).
+    </div>
+    <div class="step">
+      <strong>R - Read (Paparan Data):</strong> 
+      Staff boleh melihat senarai penuh buku.
+    </div>
+    <div class="step">
+      <strong>U - Update (Kemaskini):</strong> 
+      Staff boleh mengubah maklumat buku sedia ada.
+    </div>
+    <div class="step">
+      <strong>D - Delete (Padam):</strong> 
+      Staff boleh memadam rekod buku yang tidak lagi relevan atau telah dikeluarkan daripada koleksi.
+    </div>
+  </div>
+</section>
+
+ <!-- Manual: Pinjaman -->
+<section id="pinjaman" class="manual-section" aria-labelledby="pinjaman-title">
+  <a class="back-btn" onclick="goBack()">← Kembali ke Kategori</a>
+  <h2 id="pinjaman-title">Manual Pinjaman (CRUD oleh Staff)</h2>
+  <p>Bahagian ini menerangkan bagaimana Staff boleh mengurus rekod pinjaman menggunakan operasi CRUD berdasarkan atribut <code>pinjaman_id</code>, <code>buku_id</code>, <code>staff_id</code>, <code>pelajar_id</code>, <code>tarikh_pinjam</code>, <code>tarikh_jangka</code>, <code>tarikh_pulang</code>, <code>status_pinjaman</code>, dan <code>bil_hari</code>.</p>
+  
+  <div class="steps">
+    <div class="step">
+      <strong>C - Create (Mulakan Pinjaman):</strong> 
+      Staff boleh menambah rekod pinjaman baharu dengan <code>pinjaman_id</code>, <code>buku_id</code>, <code>staff_id</code>, <code>pelajar_id</code>, serta menetapkan <code>Tarikh_pinjam</code> dan <code>Tarikh_jangka</code>.
+    </div>
+    <div class="step">
+      <strong>R - Read (Paparan Data):</strong> 
+      Staff boleh melihat senarai pinjaman sedia ada.
+    </div>
+    <div class="step">
+      <strong>U - Update (Kemaskini):</strong> 
+      Staff boleh mengubah maklumat pinjaman.
+    </div>
+    <div class="step">
+      <strong>D - Delete (Padam):</strong> 
+      Staff boleh memadam rekod pinjaman yang telah selesai atau tidak sah.
+    </div>
+  </div>
+  </section>
+
+  <!-- Manual: Denda -->
+<section id="denda" class="manual-section" aria-labelledby="denda-title">
+  <a class="back-btn" onclick="goBack()">← Kembali ke Kategori</a>
+  <h2 id="denda-title">Manual Denda (Read-Only)</h2>
+  <p>Bahagian ini menerangkan bahawa rekod denda hanya boleh dibaca oleh Staff. Tiada operasi Create, Update, atau Delete dibenarkan.</p>
+  
+  <div class="steps">
+    <div class="step">
+      <strong>R - Read (Paparan Data Denda):</strong> 
+      Staff boleh melihat maklumat denda berdasarkan medan berikut:
+      <ul>
+        <li><code>denda_id</code> – ID unik bagi rekod denda</li>
+        <li><code>pinjaman_id</code> – ID pinjaman yang berkaitan</li>
+        <li><code>pelajar_id</code> – ID pelajar yang dikenakan denda</li>
+        <li><code>jumlah_denda</code> – Jumlah denda yang dikenakan</li>
+        <li><code>Tarikh_bayar</code> – Tarikh pembayaran dilakukan</li>
+        <li><code>status_bayaran</code> – Status sama ada telah dibayar atau belum</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Manual: Laporan -->
+<section id="laporan" class="manual-section" aria-labelledby="laporan-title">
+  <a class="back-btn" onclick="goBack()">← Kembali ke Kategori</a>
+  <h2 id="laporan-title">Manual Laporan (Eksport Sahaja)</h2>
+  <p>Bahagian ini menerangkan bahawa laporan hanya boleh dijana dengan memilih jadual tertentu dan mengeksportnya ke PDF atau cetakan.</p>
+  
+  <div class="steps">
+    <div class="step">
+      <strong>1. Pilih Jadual:</strong> Staff boleh memilih jadual yang ingin dieksport daripada <code>Buku</code>, <code>Pinjaman</code>, <code>Staff</code>, <code>Denda</code>, atau <code>Pelajar</code>.
+    </div>
+    <div class="step">
+      <strong>2. Eksport:</strong> Selepas memilih jadual, Staff boleh mengeksport data tersebut ke dalam format <code>PDF</code> atau terus <code>Print</code>.
+    </div>
+    <div class="step">
+      <strong>Nota:</strong> Tiada operasi Create, Read, Update, atau Delete pada modul laporan. Fungsi utama hanyalah pemilihan jadual dan eksport.
+    </div>
+  </div>
+</section>
+
+  <script>
+    const input = document.getElementById('searchInput');
+    const grid = document.getElementById('cardGrid');
+    const cards = document.querySelectorAll('.card');
+    const manuals = document.querySelectorAll('.manual-section');
+    const noResults = document.getElementById('noResults');
+
+    // Live search with highlight + "no results"
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let anyMatch = false;
+
+      cards.forEach(card => {
+        const title = card.querySelector('h2').textContent.toLowerCase();
+        const text = card.querySelector('p').textContent.toLowerCase();
+        card.classList.remove('highlight','hidden');
+
+        if (q && (title.includes(q) || text.includes(q))) {
+          card.classList.add('highlight');
+          anyMatch = true;
+        } else if (q) {
+          card.classList.add('hidden');
+        }
+      });
+
+      noResults.style.display = q && !anyMatch ? 'block' : 'none';
+      if (!q) noResults.style.display = 'none';
+    });
+
+    // Keyboard accessibility for cards
+    function cardKey(e, id){
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showManual(id);
+      }
+    }
+
+    const header = document.getElementById('mainHeader');
+
+    // Show manual with fade transition
+    function showManual(id){
+    grid.style.opacity = '0';
+    setTimeout(() => {
+    grid.style.display = 'none';
+    manuals.forEach(m => m.classList.remove('active'));
+    const section = document.getElementById(id);
+    section.classList.add('active');
+    section.scrollIntoView({behavior:'smooth', block:'start'});
+    // hide header (search bar + title)
+    header.style.display = 'none';
+    // reset search state
+    input.value = '';
+    cards.forEach(c => c.classList.remove('highlight','hidden'));
+    noResults.style.display = 'none';
+  }, 450);
+}
+
+
+
+
+    // Back to grid with fade-in
+    function goBack(){
+  manuals.forEach(m => m.classList.remove('active'));
+  grid.style.display = 'grid';
+  requestAnimationFrame(() => {
+    grid.style.opacity = '1';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  // show header again
+  header.style.display = 'block';
+}
+
+  </script>
+</body>
+</html>

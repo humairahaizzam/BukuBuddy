@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Selamat Datang ke Buku Buddy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      background: #4B2E39;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .welcome-container {
+      display: flex;
+      width: 90%;
+      max-width: 1200px;
+      height: 80vh; /* full height of the box */
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      background-color: #fff;
+    }
+
+    /* Left side fills full height */
+    .welcome-left {
+      flex: 1;
+      padding: 50px;
+      background: linear-gradient(to bottom right, #9CAF88, #F7E7CE);
+      color: #4B2E39;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%; /* ensure full height */
+    }
+
+    .welcome-left h1 {
+      font-size: 36px;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .welcome-left p {
+      font-size: 18px;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .welcome-left a {
+      display: inline-block;
+      background-color: #4B2E39;
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+      align-self: flex-start; /* keep button aligned left */
+    }
+
+    .welcome-left a:hover {
+      background-color: #2E1F26;
+      transform: scale(1.05);
+    }
+
+    /* Right side image fills full height */
+    .welcome-right {
+      flex: 1;
+      background-image: url('bookshelf.png'); /* replace with your actual image */
+      background-size: cover;
+      background-position: center;
+      height: 100%; /* ensure full height */
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-container">
+    <div class="welcome-left">
+      <h1>SISTEM BUKU BUDDY SK SERI BUNUT</h1>
+      <p>"Pinjam hari ini, faham esok - kerana setiap buku membuka pintu ilmu."</p>
+      <a href="panduan.html" target="kandungan"> Panduan Penggunaan </a>
+    </div>
+    <div class="welcome-right"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<?php 
+include("sambungan.php"); 
+include("check_session.php"); 
+
+$isAdmin = ($_SESSION['status'] === "ADMIN");
+
+if ($isAdmin && isset($_POST['update'])) {
+    $staff_id     = $_POST['staff_id'];
+    $nama_pertama = $_POST['nama_pertama_staff'];
+    $nama_akhir   = $_POST['nama_akhir_staff'];
+    $no_telefon   = $_POST['no_telefon'];
+    $kata_laluan  = $_POST['kata_laluan'];
+    $status       = $_POST['status_staff'];
+
+    $sql = "UPDATE staff SET 
+            nama_pertama_staff='$nama_pertama',
+            nama_akhir_staff='$nama_akhir',
+            no_telefon='$no_telefon',
+            kata_laluan='$kata_laluan',
+            status_staff='$status'
+            WHERE staff_id='$staff_id'";
+
+    $result = mysqli_query($sambungan, $sql);
+
+    if ($result) {
+        echo "<script>alert('Staff berjaya dikemaskini!'); window.location='staff_senarai.php';</script>";
+    } else {
+        echo "<script>alert('Staff gagal dikemaskini!'); window.location='staff_update.php';</script>";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Kemaskini Staff</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="form.css"> <!-- shared CSS -->
+</head>
+<body>
+  <div class="form-box">
+    <div class="form-header"> Kemaskini Staff </div>
+    <form action="staff_update.php" method="post">
+      <label for="staff_id">ID Staff</label>
+      <input type="text" id="staff_id" name="staff_id" placeholder="Contoh: S001" required <?php if(!$isAdmin) echo "disabled"; ?>>
+
+      <label for="nama_pertama_staff">Nama Pertama</label>
+      <input type="text" id="nama_pertama_staff" name="nama_pertama_staff" placeholder="Masukkan nama pertama" required <?php if(!$isAdmin) echo "disabled"; ?>>
+
+      <label for="nama_akhir_staff">Nama Akhir</label>
+      <input type="text" id="nama_akhir_staff" name="nama_akhir_staff" placeholder="Masukkan nama akhir" required <?php if(!$isAdmin) echo "disabled"; ?>>
+
+      <label for="no_telefon">No Telefon</label>
+      <input type="text" id="no_telefon" name="no_telefon" placeholder="Contoh: 012-3456789" required <?php if(!$isAdmin) echo "disabled"; ?>>
+
+      <label for="kata_laluan">Kata Laluan</label>
+      <input type="password" id="kata_laluan" name="kata_laluan" placeholder="Masukkan kata laluan baru" required <?php if(!$isAdmin) echo "disabled"; ?>>
+
+      <label for="status_staff">Status</label>
+      <select id="status_staff" name="status_staff" required <?php if(!$isAdmin) echo "disabled"; ?>>
+        <option value="">-- Pilih Status --</option>
+        <option value="ADMIN">ADMIN</option>
+        <option value="PUSTAKAWAN">PUSTAKAWAN</option>
+      </select>
+
+      <?php if($isAdmin) { ?>
+        <button type="submit" name="update">Kemaskini</button>
+      <?php } else { ?>
+        <p style="color:red; font-weight:bold; margin-top:15px;">Hanya ADMIN boleh mengemaskini staff.</p>
+      <?php } ?>
+    </form>
+  </div>
+</body>
+</html>
